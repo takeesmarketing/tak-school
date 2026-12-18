@@ -1063,3 +1063,48 @@ ul,ol{list-style:none}
 .pcard--soon .pcard__pic img{filter:blur(12px) saturate(1.1) brightness(.85);transform:scale(1.12);transition:filter .8s var(--ease),transform .8s var(--ease)}
 .pcard--soon:hover .pcard__pic img{filter:blur(7px) saturate(1.1) brightness(.9);transform:scale(1.1)}
 @media (prefers-reduced-motion:reduce){.pcard--soon .pcard__pic img{transition:none}}
+
+/* ---- Programs: how the 45 days work (three phases + a bar scaled to the days in each) ---- */
+.phases{padding-top:clamp(40px,7vh,80px)}
+.phases__bar{display:flex;gap:6px;margin-bottom:22px}
+.phases__bar span{flex:var(--n) 1 0;min-width:0;height:36px;border-radius:10px;display:flex;align-items:center;padding:0 14px;
+  font-size:13px;font-weight:700;color:#000;background:var(--c);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--ease)}
+.phases__bar span:nth-child(2){transition-delay:.15s}
+.phases__bar span:nth-child(3){transition-delay:.3s;color:#fff}
+.phases__bar.in span{transform:scaleX(1)}
+.phases .step__n{font-size:clamp(56px,5.6vw,84px);color:color-mix(in srgb,var(--c) 70%,#fff)}
+.phases .step__n small{font-size:.3em;letter-spacing:0;font-weight:700;margin-left:4px}
+.phase__label{font-size:14px;font-weight:700;color:color-mix(in srgb,var(--c) 55%,#fff)!important;margin-top:0!important;padding-top:30px}
+.phases .step h3{margin-top:6px;padding-top:0}
+.phases .step p:last-child{color:#b8b8b8}
+
+/* ---- Programs: Best Student calendar ---- */
+.cal{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,6vw,90px);align-items:center;padding:clamp(40px,7vh,90px) 0 clamp(70px,11vh,120px)}
+.cal h3{margin-bottom:18px}
+.cal__key{display:grid;gap:10px;margin-top:28px;font-size:15px;color:#c4c4c4}
+.cal__key li{display:flex;align-items:center;gap:10px}
+.cal__key li::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c)}
+.cal__key .cal__key-best::before{content:"★";width:auto;height:auto;background:none;color:var(--amber);font-size:16px;line-height:1}
+.cal__card{border-radius:24px;padding:clamp(20px,2.4vw,32px)}
+.cal__top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px;font-size:14px;color:#c4c4c4}
+.cal__top strong{font-size:18px;color:#fff}
+.cal__grid{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
+.cal__d{position:relative;aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:clamp(12px,1vw,15px);font-weight:700;font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--p) 30%,transparent);border:1px solid color-mix(in srgb,var(--p) 60%,transparent);color:#fff}
+.cal__d--p1{--p:var(--lime)}.cal__d--p2{--p:var(--blue)}.cal__d--p3{--p:var(--purple)}
+.cal__d.is-best{background:var(--amber);border-color:var(--amber);color:#000;box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 28%,transparent),0 10px 24px -8px var(--amber);
+  animation:best-pulse 2.6s ease-in-out infinite}
+.cal__d.is-best i{position:absolute;top:-9px;right:-7px;font-style:normal;font-size:13px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#000;color:var(--amber);border:1px solid var(--amber)}
+@keyframes best-pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--amber) 12%,transparent),0 10px 24px -8px var(--amber)}}
+.ticks__label{font-size:15px;font-weight:700;color:#8a8a8a;margin-top:26px}
+.split .ticks__label + .ticks{margin-top:14px}
+@media (max-width:1100px){.cal{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .phases__bar span{height:30px;padding:0 10px;font-size:12px}
+  .phases__bar span:nth-child(3){padding:0 6px;font-size:0}
+  .phase__label{padding-top:22px}
+  .cal__grid{gap:5px}
+  .cal__d{border-radius:7px;font-size:12px}
+  .cal__d.is-best i{width:16px;height:16px;font-size:10px;top:-7px;right:-5px}
+}
+@media (prefers-reduced-motion:reduce){.phases__bar span{transform:none;transition:none}.cal__d.is-best{animation:none}}
