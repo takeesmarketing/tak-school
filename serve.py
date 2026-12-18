@@ -73,6 +73,8 @@ def send_application(f, ip, host):
         return 422, False, "Please fill in your name and why you want to join."
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", mail):
         return 422, False, "Enter an email we can reply to."
+    if len(re.sub(r"\D", "", phone)) < 10:
+        return 422, False, "Please enter your phone number."
     if program not in ("Marketing", "Creative"):
         return 422, False, "Please choose a program."
 

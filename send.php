@@ -77,6 +77,7 @@ $subject = line(field('subject', 120)) ?: 'Internship application';
 
 if ($name === '' || $message === '') reply(false, 'Please fill in your name and why you want to join.', 422);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) reply(false, 'Enter an email we can reply to.', 422);
+if (strlen(preg_replace('/\D/', '', $phone)) < 10) reply(false, 'Please enter your phone number.', 422);
 if (!in_array($program, ['Marketing', 'Creative'], true)) reply(false, 'Please choose a program.', 422);
 if ($link !== '' && !filter_var($link, FILTER_VALIDATE_URL)) $link = '(not a valid link) ' . $link;
 

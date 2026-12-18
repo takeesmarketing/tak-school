@@ -307,6 +307,7 @@ $$("form[data-mail]").forEach(form => {
       let msg = "";
       if (el.required && !el.value.trim()) msg = el.dataset.msg || "Please fill this in.";
       else if (el.type === "email" && el.value && !/^\S+@\S+\.\S+$/.test(el.value)) msg = "Enter an email we can reply to.";
+      else if (el.type === "tel" && el.value.replace(/\D/g, "").length < 10) msg = "Enter a phone number with at least 10 digits.";
       else if (el.type === "url" && el.value && !el.checkValidity()) msg = "That link doesn't look right. Start it with https://";
       say(el, msg); if (msg) ok = false;
     });
