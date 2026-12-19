@@ -416,3 +416,98 @@ if (BOARD) {
     }
   });
 })();
+
+/* ---------- the Tak student: runs across the top of the closing band as the page scrolls ----------
+   One picture cut into parts (assets/img/runner.webp) and posed on a canvas. Scroll sets how far along the band
+   the student should be; they run to catch up, the stride follows the distance covered, and they stand when you stop. */
+(() => {
+  const box = $("[data-runner]"), cv = box && $("canvas", box);
+  if (!cv) return;
+  const ctx = cv.getContext("2d"), img = new Image(), D = Math.PI / 180;
+  // part: atlas x, y, w, h, then where it sits in the original 1024 x 1536 drawing
+  const PART = {
+    upper: [0, 0, 417, 346, -3, -3, 994, 825], hips: [421, 0, 135, 89, 300, 710, 322, 211],
+    thigh: [560, 0, 83, 178, 267, 753, 197, 425], shin: [647, 0, 87, 173, 290, 1013, 207, 412], foot: [738, 0, 76, 73, 328, 1348, 180, 174]
+  };
+  const HIP = [381, 835], KNEE = [381, 1095], ANKLE = [415, 1385], SOLE = [[338, 1500], [500, 1508]];
+  const VIEW = { x: -190, y: -90, w: 1458, h: 1620 }, GROUND = 1524, STRIDE = 1500;   // STRIDE: drawing units per two steps
+  let k = 1, W = 0, boxW = 0, unit = 1, x = null, phase = 0, run = 0, last = 0, raf = 0, ready = false, seen = false;
+
+  const pose = (ph, r) => {                                                          // leg angles in degrees; r 0 = standing, 1 = running
+    const c = Math.cos(ph), lift = Math.pow((1 + Math.cos(ph - 1.5 * Math.PI)) / 2, 1.6);
+    return { thigh: r * (-14 - 42 * c), knee: r * (16 + 88 * lift), foot: r * (-6 + 26 * Math.max(0, -c) + 10 * lift) };
+  };
+  const turn = (p, o, a) => { const s = Math.sin(a * D), c = Math.cos(a * D), dx = p[0] - o[0], dy = p[1] - o[1]; return [o[0] + dx * c - dy * s, o[1] + dx * s + dy * c]; };
+  const low = p => Math.max(...SOLE.map(q => turn(turn(turn(q, ANKLE, p.foot), KNEE, p.knee), HIP, p.thigh)[1]));
+  const dim = document.createElement("canvas");                                      // a darker copy of the parts, for the far leg
+  const part = (n, far) => ctx.drawImage(far ? dim : img, ...PART[n]);
+  const spin = (o, a) => { ctx.translate(o[0], o[1]); ctx.rotate(a * D); ctx.translate(-o[0], -o[1]); };
+  const leg = (p, dx, shade) => {
+    ctx.save(); ctx.translate(dx, 0);
+    spin(HIP, p.thigh);
+    ctx.save(); spin(KNEE, p.knee); part("shin", shade); spin(ANKLE, p.foot); part("foot", shade); ctx.restore();
+    part("thigh", shade); ctx.restore();
+  };
+
+  function draw() {
+    const near = pose(phase, run), far = pose(phase + Math.PI, run);
+    far.thigh -= (1 - run) * 7; far.knee += (1 - run) * 7;
+    const floor = Math.max(low(near), low(far)), hop = run * 46 * Math.pow(Math.abs(Math.sin(phase + .5)), 2);
+    ctx.setTransform(k, 0, 0, k, -VIEW.x * k, -VIEW.y * k);
+    ctx.clearRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+    ctx.translate(0, GROUND - floor - hop);
+    leg(far, 128, true);
+    ctx.save(); spin([450, 835], run * (7 + 1.5 * Math.sin(2 * phase))); part("hips"); ctx.restore();
+    leg(near, 0, false);
+    ctx.save(); spin([450, 835], run * (7 + 1.5 * Math.sin(2 * phase))); part("upper"); ctx.restore();
+    cv.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+  }
+
+  function goal() {                                                                  // 0 = off the left edge, 1 = off the right edge
+    const vh = innerHeight, edge = box.getBoundingClientRect().bottom;
+    const left = document.documentElement.scrollHeight - vh - scrollY;
+    const end = Math.max(cv.offsetHeight + 60, edge - left + 20), start = vh + 20;
+    return Math.min(1, Math.max(0, (start - edge) / Math.max(1, start - end)));
+  }
+
+  function tick(now) {
+    raf = 0;
+    const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    const to = -W + goal() * (boxW + W), gap = to - x, top = STRIDE * unit * 2.3;       // top speed: 2.3 strides a second
+    let v = Math.max(-top, Math.min(top, gap * 5));
+    if (Math.abs(gap) < .5) v = 0;
+    x += v * dt; phase += v * dt / (STRIDE * unit) * 2 * Math.PI;
+    const want = Math.min(1, Math.abs(v) / (top * .22));
+    run += (want - run) * Math.min(1, dt * 9);
+    if (!v && run < .004) run = 0;
+    draw();
+    if (seen && (v || run)) wake();
+  }
+  const wake = () => { if (!raf && ready) raf = requestAnimationFrame(tick); };
+
+  function size() {
+    const h = cv.offsetHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.offsetWidth; boxW = box.clientWidth; unit = h / VIEW.h;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(h * dpr); k = cv.height / VIEW.h;
+    if (!ready) return;
+    if (reduce || BOARD) { x = boxW * .5 - W / 2; run = 0; draw(); return; }            // no motion wanted: just standing there
+    if (x === null || !seen) x = -W + goal() * (boxW + W);
+    draw();
+  }
+
+  new IntersectionObserver(([e], io) => {                                             // fetch the picture only when the band is near
+    if (!e.isIntersecting) return;
+    io.disconnect(); img.src = "/assets/img/runner.webp";
+  }, { rootMargin: "1200px 0px" }).observe(box);
+  img.onload = () => {
+    dim.width = img.naturalWidth; dim.height = img.naturalHeight;
+    const g = dim.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(0, 0, dim.width, dim.height);
+    ready = true; size(); addEventListener("resize", size);
+    if (reduce || BOARD) return;
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting; last = performance.now();
+      if (!seen) { x = -W + goal() * (boxW + W); run = 0; } wake();
+    }).observe(box);
+    addEventListener("scroll", () => { if (seen) { if (!raf) last = performance.now(); wake(); } }, { passive: true });
+  };
+})();

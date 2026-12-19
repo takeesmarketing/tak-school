@@ -1108,3 +1108,8 @@ ul,ol{list-style:none}
   .cal__d.is-best i{width:16px;height:16px;font-size:10px;top:-7px;right:-5px}
 }
 @media (prefers-reduced-motion:reduce){.phases__bar span{transform:none;transition:none}.cal__d.is-best{animation:none}}
+
+/* ---------- the Tak student running along the closing band ---------- */
+.faq2--run{padding-bottom:0}
+.runner{--rh:clamp(190px,21vw,300px);position:relative;height:calc(var(--rh) + 46px);overflow:hidden;pointer-events:none}
+.runner canvas{position:absolute;left:0;bottom:0;height:var(--rh);width:calc(var(--rh)*.9);will-change:transform}
